@@ -99,25 +99,6 @@ Fixes the Terraform version and the provider versions the module runs with.
 - `backend "azurerm"`: the Terraform state is kept in the cloud storage the GitHub workflow names (PIPELINE.md), one state per environment; the workflow configures it.
 - Follows: [Terraform: provider requirements](https://developer.hashicorp.com/terraform/language/providers/requirements), [Terraform: azurerm backend](https://developer.hashicorp.com/terraform/language/backend/azurerm)
 
-### `.github/workflows/tikner-deploy.yml`
-
-GitHub Actions workflow that checks and deploys the Terraform in terraform/ to the dev environment from the `develop` branch.
-- `terraform_validate`: `fmt -check`, `init -backend=false`, `validate`; every run, pull requests included, automatic, at once.
-- `terraform_plan_dev`: plans the changes; the plan is saved as a workflow artifact (`tfplan`, readable `tfplan.txt`); on a push to `develop`, automatic, after `terraform_validate`.
-- `terraform_apply_dev`: applies exactly the plan saved by `terraform_plan_dev`; on a push to `develop`, after a reviewer of the environment approves it, after `terraform_plan_dev`.
-- `terraform_destroy_dev`: destroys everything the Terraform deployed; when the workflow is run by hand with `destroy`, after a reviewer of the environment approves it, at once.
-- Apply waits for a reviewer of the GitHub environment `dev`: nothing changes in the cloud until someone approves it.
-- The plan job's saved plan is the one applied, so what was reviewed is exactly what is deployed.
-- One run at a time per environment (concurrency): two runs never change the same Terraform state together.
-- The Terraform state is kept in the cloud's storage (`backend "azurerm"`, key `dev`), named by repository variables.
-- Cloud access uses short-lived GitHub OIDC tokens: no cloud secret is stored in GitHub.
-- Follows: [GitHub Actions: workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions), [GitHub Actions: deployment environments and required reviewers](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment), [GitHub Actions: OpenID Connect](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect), [Terraform: azurerm backend](https://developer.hashicorp.com/terraform/language/backend/azurerm), [GitHub OIDC: connect to Azure](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-azure)
-
-### `PIPELINE.md`
-
-Describes the workflow's jobs and lists the repository variables and the environment to create in GitHub before the first run.
-- Follows: [GitHub Actions: variables](https://docs.github.com/en/actions/learn-github-actions/variables), [GitHub Actions: deployment environments and required reviewers](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
-
 ## Validation
 
 Passed: `terraform validate`, checkov and Tikner's rules found nothing blocking.
@@ -128,3 +109,4 @@ Passed: `terraform validate`, checkov and Tikner's rules found nothing blocking.
 - SKU Standard avec réplication LRS (le moins coûteux)
 - TLS 1.2 minimum activé par défaut
 - Accès réseau public désactivé sur le compte de stockage
+- Tag projet=demo ajouté sur le compte de stockage sttiknertest01

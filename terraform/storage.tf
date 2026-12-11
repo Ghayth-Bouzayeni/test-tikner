@@ -36,6 +36,7 @@ resource "azurerm_storage_account" "this" {
 
   tags = {
     environment = var.environment
+    projet      = "demo"
   }
 }
 
